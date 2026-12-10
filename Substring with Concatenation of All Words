@@ -1,1 +1,67 @@
+class Solution {
+public:
+    vector<int> findSubstring(string s, vector<string>& words) {
+        vector<int> indexes;
 
+        // Check before accessing words[0].
+        if (s.empty() || words.empty() || words[0].empty())
+            return indexes;
+
+        int n = s.size();
+        int num = words.size();
+        int len = words[0].size();
+
+        if (1LL * num * len > n)
+            return indexes;
+
+        unordered_map<string, int> counts;
+        for (const string& word : words)
+            counts[word]++;
+
+        for (int offset = 0; offset < len; offset++) {
+            unordered_map<string, int> seen;
+            int left = offset;
+            int used = 0;
+
+            for (int right = offset;
+                 right + len <= n;
+                 right += len) {
+
+                string word = s.substr(right, len);
+                auto it = counts.find(word);
+
+                // Unknown word: restart after it.
+                if (it == counts.end()) {
+                    seen.clear();
+                    used = 0;
+                    left = right + len;
+                    continue;
+                }
+
+                seen[word]++;
+                used++;
+
+                // Too many copies: remove words from the left.
+                while (seen[word] > it->second) {
+                    string first = s.substr(left, len);
+                    seen[first]--;
+                    used--;
+                    left += len;
+                }
+
+                // All required words are present.
+                if (used == num) {
+                    indexes.push_back(left);
+
+                    // Move forward while allowing overlapping matches.
+                    string first = s.substr(left, len);
+                    seen[first]--;
+                    used--;
+                    left += len;
+                }
+            }
+        }
+
+        return indexes;
+    }
+};
